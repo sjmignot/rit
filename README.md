@@ -1,49 +1,61 @@
-[![progress-banner](https://backend.codecrafters.io/progress/git/69698e4e-cf60-4d81-8523-48e3ec9b5be9)](https://app.codecrafters.io/users/codecrafters-bot?r=2qF)
+# rit
 
-This is a starting point for Rust solutions to the
-["Build Your Own Git" Challenge](https://codecrafters.io/challenges/git).
+`rit` is a small Rust implementation of a subset of Git. It is being built as part of the [CodeCrafters "Build Your Own Git" challenge](https://codecrafters.io/challenges/git).
 
-In this challenge, you'll build a small Git implementation that's capable of
-initializing a repository, creating commits and cloning a public repository.
-Along the way we'll learn about the `.git` directory, Git objects (blobs,
-commits, trees etc.), Git's transfer protocols and more.
+## Supported commands
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
+- `init` — create a new Git repository in the current directory.
+- `cat-file -p <object-sha>` — print the contents of a Git object.
+- `hash-object -w <file>` — hash a file as a blob and write it to `.git/objects`.
+- `ls-tree [--name-only] <tree-sha>` — list entries in a tree object.
 
-# Passing the first stage
+## Requirements
 
-The entry point for your Git implementation is in `src/main.rs`. Study and
-uncomment the relevant code, and push your changes to pass the first stage:
+- Rust 1.80 or newer
+- Cargo
 
-```sh
-git commit -am "pass 1st stage" # any msg
-git push origin master
-```
+## Running locally
 
-That's all!
-
-# Testing locally
-
-The `your_program.sh` script is expected to operate on the `.git` folder inside
-the current working directory. If you're running this inside the root of this
-repository, you might end up accidentally damaging your repository's `.git`
-folder.
-
-We suggest executing `your_program.sh` in a different folder when testing
-locally. For example:
+Build and run the CLI with Cargo:
 
 ```sh
-mkdir -p /tmp/testing && cd /tmp/testing
-/path/to/your/repo/your_program.sh init
+cargo run -- <command>
 ```
 
-To make this easier to type out, you could add a
-[shell alias](https://shapeshed.com/unix-alias/):
+For example, initialize a test repository outside this source checkout:
 
 ```sh
-alias mygit=/path/to/your/repo/your_program.sh
-
-mkdir -p /tmp/testing && cd /tmp/testing
-mygit init
+mkdir -p /tmp/rit-testing
+cd /tmp/rit-testing
+/path/to/rit/target/debug/rit init
 ```
+
+You can also use the CodeCrafters wrapper script from another directory:
+
+```sh
+mkdir -p /tmp/rit-testing
+cd /tmp/rit-testing
+/path/to/rit/your_program.sh init
+```
+
+Avoid running `init` from the root of this repository unless you intend to operate on this repository's own `.git` directory.
+
+## Development
+
+Run the test suite with:
+
+```sh
+cargo test
+```
+
+Format the code with:
+
+```sh
+cargo fmt
+```
+
+## Project layout
+
+- `src/main.rs` defines the CLI and dispatches subcommands.
+- `src/cmd/` contains command implementations.
+- `src/types.rs` contains Git object parsing, hashing, and pretty-printing logic.
