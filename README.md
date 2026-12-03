@@ -1,49 +1,50 @@
-[![progress-banner](https://backend.codecrafters.io/progress/git/69698e4e-cf60-4d81-8523-48e3ec9b5be9)](https://app.codecrafters.io/users/codecrafters-bot?r=2qF)
+# rit
 
-This is a starting point for Rust solutions to the
-["Build Your Own Git" Challenge](https://codecrafters.io/challenges/git).
+`rit` is a small Git-like command-line tool written in Rust for the [CodeCrafters Build Your Own Git challenge](https://codecrafters.io/challenges/git). It currently supports initializing a repository and reading and writing loose Git objects. It is not a full Git replacement.
 
-In this challenge, you'll build a small Git implementation that's capable of
-initializing a repository, creating commits and cloning a public repository.
-Along the way we'll learn about the `.git` directory, Git objects (blobs,
-commits, trees etc.), Git's transfer protocols and more.
+## Requirements
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
+- Rust 1.80 or newer and Cargo
 
-# Passing the first stage
-
-The entry point for your Git implementation is in `src/main.rs`. Study and
-uncomment the relevant code, and push your changes to pass the first stage:
+## Build and run
 
 ```sh
-git commit -am "pass 1st stage" # any msg
-git push origin master
+cargo build --release
 ```
 
-That's all!
-
-# Testing locally
-
-The `your_program.sh` script is expected to operate on the `.git` folder inside
-the current working directory. If you're running this inside the root of this
-repository, you might end up accidentally damaging your repository's `.git`
-folder.
-
-We suggest executing `your_program.sh` in a different folder when testing
-locally. For example:
+The executable is `target/release/rit`. Commands operate on the `.git` directory **in the current working directory**, so try them in a separate directory rather than at the root of this repository:
 
 ```sh
-mkdir -p /tmp/testing && cd /tmp/testing
-/path/to/your/repo/your_program.sh init
+mkdir -p /tmp/rit-demo
+cd /tmp/rit-demo
+/path/to/rit/target/release/rit init
+printf 'hello\n' > hello.txt
+/path/to/rit/target/release/rit hash-object -w hello.txt
 ```
 
-To make this easier to type out, you could add a
-[shell alias](https://shapeshed.com/unix-alias/):
+`hash-object` prints the blob's SHA-1 hash. Use that hash to display its contents:
 
 ```sh
-alias mygit=/path/to/your/repo/your_program.sh
-
-mkdir -p /tmp/testing && cd /tmp/testing
-mygit init
+/path/to/rit/target/release/rit cat-file -p <blob-sha>
 ```
+
+Replace `/path/to/rit` with the path to your checkout, and `<blob-sha>` with the printed hash. You can also run commands from the demo directory with `cargo run --manifest-path /path/to/rit/Cargo.toml -- <command>`.
+
+## Commands
+
+| Command | Description |
+| --- | --- |
+| `rit init` | Create `.git/objects`, `.git/refs`, and a `HEAD` pointing to `refs/heads/main`. Run in a directory without a `.git` directory. |
+| `rit hash-object -w <file>` | Store the file as a compressed blob in `.git/objects` and print its SHA-1 hash. |
+| `rit cat-file -p <blob-sha>` | Print the contents of a loose object by its full hash. Intended for blobs. |
+| `rit ls-tree [--name-only] <tree-sha>` | List entries in a loose tree object; `--name-only` prints just names. This command accepts a full hash or an unambiguous abbreviated hash. |
+
+`rit` does not yet implement commits or cloning. `init` is not idempotent, and `hash-object` always writes the object (there is no hash-only mode).
+
+## Tests
+
+```sh
+cargo test
+```
+
+The included `your_program.sh` is a CodeCrafters helper, but it currently tries to launch a binary named `codecrafters-git` while Cargo builds `rit`. Use `cargo run` or `target/release/rit` as shown above unless the script is updated.
