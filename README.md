@@ -1,5 +1,21 @@
 [![progress-banner](https://backend.codecrafters.io/progress/git/69698e4e-cf60-4d81-8523-48e3ec9b5be9)](https://app.codecrafters.io/users/codecrafters-bot?r=2qF)
 
+# rit
+
+A small Rust implementation of Git built as part of the CodeCrafters
+["Build Your Own Git" Challenge](https://codecrafters.io/challenges/git).
+
+## Running locally
+
+Use the provided wrapper script to run the implementation:
+
+```sh
+./your_program.sh init
+```
+
+For safer local testing, run the script from a temporary directory so it does not
+modify this repository's own `.git` directory.
+
 This is a starting point for Rust solutions to the
 ["Build Your Own Git" Challenge](https://codecrafters.io/challenges/git).
 
