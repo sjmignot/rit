@@ -47,3 +47,7 @@ alias mygit=/path/to/your/repo/your_program.sh
 mkdir -p /tmp/testing && cd /tmp/testing
 mygit init
 ```
+
+# Contributors
+
+- Samuel Mignot
