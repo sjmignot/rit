@@ -23,6 +23,17 @@ git push origin master
 
 That's all!
 
+# Usage
+
+This project currently supports a small subset of Git commands:
+
+```sh
+./your_program.sh init
+./your_program.sh cat-file -p <blob-sha>
+./your_program.sh hash-object -w <file>
+./your_program.sh ls-tree --name-only <tree-sha>
+```
+
 # Testing locally
 
 The `your_program.sh` script is expected to operate on the `.git` folder inside
