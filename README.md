@@ -1,49 +1,89 @@
-[![progress-banner](https://backend.codecrafters.io/progress/git/69698e4e-cf60-4d81-8523-48e3ec9b5be9)](https://app.codecrafters.io/users/codecrafters-bot?r=2qF)
+# rit
 
-This is a starting point for Rust solutions to the
-["Build Your Own Git" Challenge](https://codecrafters.io/challenges/git).
+`rit` is a small Git implementation written in Rust for the
+[CodeCrafters "Build Your Own Git" challenge](https://codecrafters.io/challenges/git).
+The project is intended as a learning exercise for Git internals, including the
+`.git` directory layout, object storage, SHA-1 object IDs, and tree traversal.
 
-In this challenge, you'll build a small Git implementation that's capable of
-initializing a repository, creating commits and cloning a public repository.
-Along the way we'll learn about the `.git` directory, Git objects (blobs,
-commits, trees etc.), Git's transfer protocols and more.
+## Implemented commands
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
+The CLI currently supports a subset of Git commands:
 
-# Passing the first stage
+| Command | Description |
+| --- | --- |
+| `rit init` | Creates a new `.git` directory with `objects`, `refs`, and `HEAD`. |
+| `rit cat-file -p <blob-sha>` | Decompresses and prints the contents of a blob object. |
+| `rit hash-object -w <file>` | Stores a file as a blob object and prints its SHA-1 hash. |
+| `rit ls-tree [--name-only] <tree-sha>` | Lists entries in a tree object. |
 
-The entry point for your Git implementation is in `src/main.rs`. Study and
-uncomment the relevant code, and push your changes to pass the first stage:
+## Requirements
+
+- Rust 1.80 or newer
+- Cargo
+
+## Building
 
 ```sh
-git commit -am "pass 1st stage" # any msg
-git push origin master
+cargo build
 ```
 
-That's all!
-
-# Testing locally
-
-The `your_program.sh` script is expected to operate on the `.git` folder inside
-the current working directory. If you're running this inside the root of this
-repository, you might end up accidentally damaging your repository's `.git`
-folder.
-
-We suggest executing `your_program.sh` in a different folder when testing
-locally. For example:
+For an optimized build:
 
 ```sh
-mkdir -p /tmp/testing && cd /tmp/testing
-/path/to/your/repo/your_program.sh init
+cargo build --release
 ```
 
-To make this easier to type out, you could add a
-[shell alias](https://shapeshed.com/unix-alias/):
+## Running locally
+
+Use Cargo to run the binary from this repository:
 
 ```sh
-alias mygit=/path/to/your/repo/your_program.sh
+cargo run -- init
+cargo run -- hash-object -w path/to/file.txt
+cargo run -- cat-file -p <blob-sha>
+cargo run -- ls-tree --name-only <tree-sha>
+```
 
-mkdir -p /tmp/testing && cd /tmp/testing
-mygit init
+The CodeCrafters helper script also builds and runs the program:
+
+```sh
+./your_program.sh init
+```
+
+## Safe local testing
+
+Commands such as `init` and `hash-object -w` read from and write to the `.git`
+directory in the current working directory. To avoid modifying this repository's
+own `.git` directory while experimenting, run the program from a temporary
+folder:
+
+```sh
+mkdir -p /tmp/rit-testing
+cd /tmp/rit-testing
+/path/to/rit/your_program.sh init
+```
+
+You can add a shell alias to make this easier:
+
+```sh
+alias rit=/path/to/rit/your_program.sh
+
+mkdir -p /tmp/rit-testing
+cd /tmp/rit-testing
+rit init
+```
+
+## Project layout
+
+```text
+src/main.rs        CLI argument parsing and command dispatch
+src/cmd/           Command implementations
+src/types.rs       Git object parsing, hashing, storage, and pretty-printing
+your_program.sh    CodeCrafters-compatible local runner
+```
+
+## Running tests
+
+```sh
+cargo test
 ```
